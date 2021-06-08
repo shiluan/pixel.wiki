@@ -13,7 +13,7 @@ among mapping categories is a partial order, and the file load algorithm uses it
 
 
 
-## --order validator
+## order validator
 sp_tool_validate_order @mapcode
 this method first produre an order and validate the current order
 - @dependency
