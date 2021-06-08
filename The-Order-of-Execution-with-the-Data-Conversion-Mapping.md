@@ -1,21 +1,19 @@
 
-the problem
-RMA's data mapping has an order of processing parameter for every category determined by mapping_code and reference_code. the order is currently assigned manually by the mapping entry author. this is tedious and problematic. they already have many failure incidents due to wrong order. when the situations happen, it requires the team a fair amount of time to find the issue.
+## The Problem
+Pixel's data conversion mapping entries are executed in an order. The orders are set up according to categories determined by mapping_code and reference_code. the order is currently assigned manually by the mapping entry author. this is tedious and problematic. they already have many failure incidents due to wrong order configuration. when the situations happen, it often requires a fair amount of time and effort to find and fix the issue.
 
 
-proposition
-I firstly think if the order parameter can be automated. my first development iteration is based on assumption that, yes, it can be automated. based the formua it can identify all dependencies. but later, a failure incident raise a new difficulty - even a type of entries depends on anther based on the formulas, it actually has another level of decision: depending-befor or depending-after. this variable gas to be manually configured.
+## Proposition
+My first idea is trying to automate the order parameter. my first development iteration is based on assumption that, yes, it can be automated. based the formula it can identify all dependencies. but later, a failure incident raise a new difficulty - even a type of entries depends on anther based on the formulas, it actually has another level of decision: depending-befor or depending-after. this variable gas to be manually configured.
 so the conclusion is: it can't be automated.
 
 
-  3
-
---partial ordered set sorting 
+## partial ordered set sorting 
 among mapping categories is a partial order, and the file load algorithm uses it to determine the order of mapping execution. the status quo is they are assigned manually by the author of the mapping records. this is prone to error as well as an extra tedious work. we created two algorithms: the first is to validate the current orderring; the second is to generate ordering automatically. We used Kahn's toplogical sorting algorithm in SQL script.  
 
 
 
---order validator
+## --order validator
 sp_tool_validate_order @mapcode
 this method first produre an order and validate the current order
 - @dependency
@@ -27,11 +25,11 @@ this method first produre an order and validate the current order
 
 
 
---validate the order
+## validate the order
 
 As demonstrated below, table-1 shows the dependency: refcode1 -> refcode2. i.e. refcode2 depends on refcode1. for mapping entries under mapping code 'TOA-NYL'; table-2 shows the currently defined process order with refcodes. clearly, the current defined order is incorrect because according to table-1, Pool_name, for example, should be processed after STATE_ISS but it is the other way around.
 
-
+```
 table-1:
 
 select * from ufn_tool_refdep_all() where dep >0 and MappingCode = 'TOA-NYL'
@@ -87,12 +85,15 @@ INS_STATUS1	29
 INS_STATUS2	30
 
 
+```
 
 
 
-Reference:
 
-Kahn's algorithm: from a directed network produce an order solution
+## Reference:
+
+Kahn's algorithm: 
 https://en.wikipedia.org/wiki/Topological_sorting
 
+-- from a directed network produce an order solution
 
